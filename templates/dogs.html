@@ -49,14 +49,17 @@
       <!-- Dog cards: one card for each dog in the "dogs" list -->
       <div class="dog-grid">
         {% for dog in dogs %}
-          <div class="dog-card">
+          <!-- The whole card is a link to the dog's profile.
+               The chosen breed is passed along so "Back to all dogs" can keep the filter. -->
+          <a class="dog-card" href="/dogs/{{ dog.id }}{% if selected_breed != '' %}?breed={{ selected_breed|urlencode }}{% endif %}">
             <img src="/static/images/dogs/{{ dog.photo }}" alt="{{ dog.name }}" style="object-position: {{ dog.photo_position }};">
             <div class="dog-body">
               <h3>{{ dog.name }}</h3>
               <p class="dog-breed">{{ dog.breed }}</p>
               <p class="dog-meta">{{ dog.age }} · {{ dog.size }}</p>
+              <p class="dog-link">View profile →</p>
             </div>
-          </div>
+          </a>
         {% endfor %}
       </div>
 

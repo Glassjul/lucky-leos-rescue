@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Request to {{ request_type }} {{ dog.name }}{% endblock %}
+
+{% block content %}
+
+  <section class="section">
+
+    <!-- Back link to this dog's profile -->
+    <a class="back-link" href="/dogs/{{ dog.id }}">← Back to {{ dog.name }}'s profile</a>
+
+    <div class="request-layout">
+
+      <!-- Small summary of the dog the request is for -->
+      <div class="request-dog">
+        <img src="/static/images/dogs/{{ dog.photo }}" alt="{{ dog.name }}" style="object-position: {{ dog.photo_position }};">
+        <h3>{{ dog.name }}</h3>
+        <p>{{ dog.breed }} · {{ dog.age }} · {{ dog.size }} · {{ dog.sex }}</p>
+      </div>
+
+      <div class="request-form">
+        <h1>Request to {{ request_type }} {{ dog.name }}</h1>
+<p class="request-intro">Fill in your contact information and the rescue will contact you by phone or email about next steps. Fields marked with * are required.</p>
+        <!-- If the form has errors, list them at the top -->
+        {% if errors %}
+          <div class="form-errors" role="alert">
+            <p><strong>Please fix the following:</strong></p>
+            <ul>
+              {% for field, message in errors.items() %}
+                <li>{{ message }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+
+        <form method="post" action="/dogs/{{ dog.id }}/request?type={{ request_type }}" novalidate>
+
+          <label for="name">Full name *</label>
+          <input id="name" name="name" type="text" value="{{ form.name }}" class="{% if 'name' in errors %}has-error{% endif %}">
+          {% if 'name' in errors %}<p class="field-error">{{ errors['name'] }}</p>{% endif %}
+
+          <label for="email">Email *</label>
+          <input id="email" name="email" type="email" value="{{ form.email }}" class="{% if 'email' in errors %}has-error{% endif %}">
+          {% if 'email' in errors %}<p class="field-error">{{ errors['email'] }}</p>{% endif %}
+
+         <label for="phone">Phone *</label>
+          <input id="phone" name="phone" type="tel" value="{{ form.phone }}" class="{% if 'phone' in errors %}has-error{% endif %}">
+          {% if 'phone' in errors %}<p class="field-error">{{ errors['phone'] }}</p>{% endif %}
+
+          <label for="message">Anything you want the rescue to know? (optional)</label>
+          <textarea id="message" name="message" rows="4">{{ form.message }}</textarea>
+
+          <button class="button" type="submit">Submit request</button>
+        </form>
+      </div>
+
+    </div>
+
+  </section>
+
+{% endblock %}

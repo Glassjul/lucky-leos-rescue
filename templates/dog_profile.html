@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}{{ dog.name }}{% endblock %}
+
+{% block content %}
+
+  <section class="section">
+
+    <!-- Back link: returns to the list, keeping the breed filter if one was chosen -->
+    <a class="back-link" href="/dogs{% if selected_breed != '' %}?breed={{ selected_breed|urlencode }}{% endif %}">← Back to all dogs</a>
+
+    <div class="profile">
+
+      <img class="profile-photo" src="/static/images/dogs/{{ dog.photo }}" alt="{{ dog.name }}" style="object-position: {{ dog.photo_position }};">
+
+      <div class="profile-info">
+        <h1>{{ dog.name }}</h1>
+        <p class="profile-details">{{ dog.breed }} · {{ dog.age }} · {{ dog.size }} · {{ dog.sex }}</p>
+        <p class="profile-description">{{ dog.description }}</p>
+
+        <!-- Request buttons. The request form is built in the next step. -->
+        <div class="profile-buttons">
+          <a class="button" href="/dogs/{{ dog.id }}/request?type=adopt">Request to adopt</a>
+          <a class="button button-secondary" href="/dogs/{{ dog.id }}/request?type=foster">Request to foster</a>
+        </div>
+      </div>
+
+    </div>
+
+  </section>
+
+{% endblock %}
