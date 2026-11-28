@@ -7,7 +7,16 @@
   <section class="section">
 
     <div class="confirmation">
-      <div class="confirmation-icon">🍀</div>
+    <div class="confirmation-icon">🍀</div>
+
+      {% if record is none %}
+
+        <!-- Record storage could not be reached, so the details cannot be shown -->
+        <h1>Your request number is {{ record_id }}</h1>
+        <p>We can't show your request details right now. Please check back in a few minutes.</p>
+        <a class="button" href="/dogs">Back to all dogs</a>
+
+      {% else %}
       <h1>We received your request</h1>
     <p>The rescue will review your request and contact you by phone or email about next steps. Your request number is <strong>{{ record_id }}</strong>.</p>
 
@@ -22,6 +31,8 @@
       </table>
 
       <a class="button" href="/dogs">Back to all dogs</a>
+
+      {% endif %}
     </div>
 
   </section>

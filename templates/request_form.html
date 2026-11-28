@@ -24,7 +24,11 @@
         <!-- If the form has errors, list them at the top -->
         {% if errors %}
           <div class="form-errors" role="alert">
-            <p><strong>Please fix the following:</strong></p>
+            {% if 'service' in errors %}
+              <p><strong>Your request was not sent.</strong></p>
+            {% else %}
+              <p><strong>Please fix the following:</strong></p>
+            {% endif %}
             <ul>
               {% for field, message in errors.items() %}
                 <li>{{ message }}</li>

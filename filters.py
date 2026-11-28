@@ -9,6 +9,7 @@ SEARCH_FILTER_URL = "http://127.0.0.1:5003/search"
 
 # Return only the dogs that match every chosen filter.
 # An empty string means that filter is not being used.
+# Returns None if the Search / Filter microservice cannot be reached.
 def filter_dogs(dogs, breed, age_group, size):
     # Build the filters to send, using only the ones that were chosen
     chosen_filters = {}
@@ -28,7 +29,12 @@ def filter_dogs(dogs, breed, age_group, size):
         "data_set": dogs,
         "filters": chosen_filters,
     }
-    response = requests.post(SEARCH_FILTER_URL, json=filter_request)
+    # If the microservice is not running (or takes longer than 5 seconds),
+    # requests raises an error. Catch it and return None instead of crashing.
+    try:
+        response = requests.post(SEARCH_FILTER_URL, json=filter_request, timeout=5)
+    except requests.exceptions.RequestException:
+        return None
 
     # 200 means success: the response is the list of matching dogs
     if response.status_code == 200:

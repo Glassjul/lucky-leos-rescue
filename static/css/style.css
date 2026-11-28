@@ -760,3 +760,16 @@ a.dog-card:hover {
   color: var(--muted);
   font-weight: 600;
 }
+
+/* =========================================
+   Message shown when a microservice is down
+   ========================================= */
+.service-message {
+  margin: 12px 2px 0;
+  padding: 10px 14px;
+  background: #FFF4DB;
+  border: 1px solid #E9C46A;
+  border-radius: 10px;
+  font-size: 15px;
+  color: #6B4E00;
+}

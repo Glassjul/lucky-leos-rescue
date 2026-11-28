@@ -72,6 +72,11 @@
       {% endif %}
     </form>
 
+    <!-- Shown only if the Search / Filter microservice could not be reached -->
+    {% if filters_unavailable %}
+      <p class="service-message" role="alert">Filters are unavailable right now. Showing all dogs.</p>
+    {% endif %}
+
     <p class="filter-note">Filters hide dogs that don't match every filter you choose, including mixed breeds that may also be a good fit.</p>
 
     {% if dogs|length > 0 %}

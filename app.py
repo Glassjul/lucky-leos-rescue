@@ -49,6 +49,13 @@ def dogs():
     # Keep only the dogs that match every chosen filter
     shown_dogs = filter_dogs(DOGS, selected_breed, selected_age, selected_size)
 
+    # If the Search / Filter microservice could not be reached,
+    # show all dogs and a message instead of crashing
+    filters_unavailable = False
+    if shown_dogs is None:
+        shown_dogs = DOGS
+        filters_unavailable = True
+
     # Links for each pill's X: the same filters, minus that one
     remove_breed_link = make_dogs_link("", selected_age, selected_size)
     remove_age_link = make_dogs_link(selected_breed, "", selected_size)
@@ -72,6 +79,7 @@ def dogs():
         remove_age_link=remove_age_link,
         remove_size_link=remove_size_link,
         any_filter_on=any_filter_on,
+        filters_unavailable=filters_unavailable,
     )
 
 
@@ -147,10 +155,26 @@ def request_form(dog_id):
         "message": request.form.get("message", "").strip(),
     }
 
+    # Message shown if a microservice cannot be reached
+    service_down_errors = {
+        "service": "We couldn't submit your request right now. Please try again in a few minutes."
+    }
+
     # Step 1: send the form to the Form Input Validation microservice
     validation_request = {"form": form, "required_fields": REQUIRED_FORM_FIELDS}
-    validation_response = requests.post(VALIDATION_URL, json=validation_request)
-    validation_result = validation_response.json()
+    try:
+        validation_response = requests.post(VALIDATION_URL, json=validation_request, timeout=5)
+        validation_result = validation_response.json()
+    except requests.exceptions.RequestException:
+        # Validation service is down: show the form again, still filled in
+        return render_template(
+            "request_form.html",
+            active_page="dogs",
+            dog=dog,
+            request_type=request_type,
+            form=form,
+            errors=service_down_errors,
+        )
 
     # If the form is invalid, show it again with the error messages
     if validation_result["status"] == "invalid":
@@ -176,9 +200,20 @@ def request_form(dog_id):
         "dog_id": dog["id"],
         "request_type": request_type,
     }
-    save_response = requests.post(RECORDS_URL, json=new_record)
-    save_result = save_response.json()
-    record_id = save_result["id"]
+    try:
+        save_response = requests.post(RECORDS_URL, json=new_record, timeout=5)
+        save_result = save_response.json()
+        record_id = save_result["id"]
+    except (requests.exceptions.RequestException, KeyError):
+        # Record storage is down (or did not return an ID): show the form again
+        return render_template(
+            "request_form.html",
+            active_page="dogs",
+            dog=dog,
+            request_type=request_type,
+            form=form,
+            errors=service_down_errors,
+        )
 
     # Step 3: go to the confirmation page for the saved record
     return redirect("/requests/" + record_id)
@@ -188,8 +223,17 @@ def request_form(dog_id):
 @app.route("/requests/<record_id>")
 def request_confirmation(record_id):
     # Ask the Record Storage microservice for the saved record
-    lookup_response = requests.get(RECORDS_URL + "/" + record_id)
-    lookup_result = lookup_response.json()
+    try:
+        lookup_response = requests.get(RECORDS_URL + "/" + record_id, timeout=5)
+        lookup_result = lookup_response.json()
+    except requests.exceptions.RequestException:
+        # Record storage is down: show the page with a message instead of details
+        return render_template(
+            "request_confirmation.html",
+            active_page="dogs",
+            record_id=record_id,
+            record=None,
+        )
 
     if lookup_result["status"] != "found":
         abort(404)
