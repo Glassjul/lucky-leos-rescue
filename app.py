@@ -162,10 +162,24 @@ def request_form(dog_id):
 
     # Step 1: send the form to the Form Input Validation microservice
     validation_request = {"form": form, "required_fields": REQUIRED_FORM_FIELDS}
+
+    # Show the request in the terminal
+    print()
+    print("[Form Validation] REQUEST  POST", VALIDATION_URL)
+    print("    form:", form)
+    print("    required_fields:", REQUIRED_FORM_FIELDS)
+
     try:
         validation_response = requests.post(VALIDATION_URL, json=validation_request, timeout=5)
         validation_result = validation_response.json()
+
+        # Show the response in the terminal
+        print("[Form Validation] RESPONSE", validation_response.status_code)
+        print("    status:", validation_result["status"])
+        for error in validation_result["errors"]:
+            print("    error:", error["field"], "-", error["message"])
     except requests.exceptions.RequestException:
+        print("[Form Validation] NO RESPONSE (service unavailable)")
         # Validation service is down: show the form again, still filled in
         return render_template(
             "request_form.html",
@@ -200,11 +214,22 @@ def request_form(dog_id):
         "dog_id": dog["id"],
         "request_type": request_type,
     }
+    # Show the request in the terminal
+    print()
+    print("[Record Storage] REQUEST  POST", RECORDS_URL)
+    print("    record:", new_record)
+
     try:
         save_response = requests.post(RECORDS_URL, json=new_record, timeout=5)
         save_result = save_response.json()
+
+        # Show the response in the terminal
+        print("[Record Storage] RESPONSE", save_response.status_code)
+        print("    ", save_result)
+
         record_id = save_result["id"]
     except (requests.exceptions.RequestException, KeyError):
+        print("[Record Storage] NO RESPONSE or no ID returned")
         # Record storage is down (or did not return an ID): show the form again
         return render_template(
             "request_form.html",
@@ -223,10 +248,19 @@ def request_form(dog_id):
 @app.route("/requests/<record_id>")
 def request_confirmation(record_id):
     # Ask the Record Storage microservice for the saved record
+    # Show the request in the terminal
+    print()
+    print("[Record Storage] REQUEST  GET", RECORDS_URL + "/" + record_id)
+
     try:
         lookup_response = requests.get(RECORDS_URL + "/" + record_id, timeout=5)
         lookup_result = lookup_response.json()
+
+        # Show the response in the terminal
+        print("[Record Storage] RESPONSE", lookup_response.status_code)
+        print("    ", lookup_result)
     except requests.exceptions.RequestException:
+        print("[Record Storage] NO RESPONSE (service unavailable)")
         # Record storage is down: show the page with a message instead of details
         return render_template(
             "request_confirmation.html",

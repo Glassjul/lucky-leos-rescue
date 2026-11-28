@@ -31,14 +31,29 @@ def filter_dogs(dogs, breed, age_group, size):
     }
     # If the microservice is not running (or takes longer than 5 seconds),
     # requests raises an error. Catch it and return None instead of crashing.
+    # Show the request in the terminal (the dog list is summarized, not printed in full)
+    print()
+    print("[Search/Filter] REQUEST  POST", SEARCH_FILTER_URL)
+    print("    data_set:", len(dogs), "dogs")
+    print("    filters:", chosen_filters)
+
     try:
         response = requests.post(SEARCH_FILTER_URL, json=filter_request, timeout=5)
     except requests.exceptions.RequestException:
+        print("[Search/Filter] NO RESPONSE (service unavailable)")
         return None
 
     # 200 means success: the response is the list of matching dogs
     if response.status_code == 200:
         matching_dogs = response.json()
+
+        # Show the response in the terminal: how many dogs matched, and their names
+        matching_names = []
+        for dog in matching_dogs:
+            matching_names.append(dog["name"])
+        print("[Search/Filter] RESPONSE", response.status_code)
+        print("    matching dogs:", len(matching_dogs), matching_names)
+
         return matching_dogs
 
     # Anything else is an error, so show no dogs and print the error
