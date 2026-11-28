@@ -6,8 +6,8 @@
 
   <section class="section">
 
-    <!-- Back link: returns to the list, keeping the breed filter if one was chosen -->
-    <a class="back-link" href="/dogs{% if selected_breed != '' %}?breed={{ selected_breed|urlencode }}{% endif %}">← Back to all dogs</a>
+    <!-- Back link: returns to the list, keeping any filters that were chosen -->
+    <a class="back-link" href="{{ back_link }}">← Back to all dogs</a>
 
     <div class="profile">
 

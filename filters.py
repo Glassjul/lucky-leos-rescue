@@ -1,14 +1,40 @@
-# Return only the dogs whose breed matches the chosen breed.
-# If no breed is chosen (an empty string), return every dog.
-def filter_by_breed(dogs, breed):
-    # No breed chosen: show all dogs
-    if breed == "":
+# Filtering for the Adoptable Dogs page.
+# The filtering itself is done by the Search / Filter microservice.
+# This file sends it an HTTP request and returns what it sends back.
+
+import requests
+
+SEARCH_FILTER_URL = "http://127.0.0.1:5003/search"
+
+
+# Return only the dogs that match every chosen filter.
+# An empty string means that filter is not being used.
+def filter_dogs(dogs, breed, age_group, size):
+    # Build the filters to send, using only the ones that were chosen
+    chosen_filters = {}
+    if breed != "":
+        chosen_filters["breed"] = breed
+    if age_group != "":
+        chosen_filters["age_group"] = age_group
+    if size != "":
+        chosen_filters["size"] = size
+
+    # No filters chosen: show all dogs, no request needed
+    if len(chosen_filters) == 0:
         return dogs
 
-    # Start with an empty list and add each dog that matches
-    matching_dogs = []
-    for dog in dogs:
-        if dog["breed"] == breed:
-            matching_dogs.append(dog)
+    # Send the dog list and the filters to the microservice
+    filter_request = {
+        "data_set": dogs,
+        "filters": chosen_filters,
+    }
+    response = requests.post(SEARCH_FILTER_URL, json=filter_request)
 
-    return matching_dogs
+    # 200 means success: the response is the list of matching dogs
+    if response.status_code == 200:
+        matching_dogs = response.json()
+        return matching_dogs
+
+    # Anything else is an error, so show no dogs and print the error
+    print("Search / Filter error:", response.json())
+    return []

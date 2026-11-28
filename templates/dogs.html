@@ -8,14 +8,14 @@
   <section class="banner">
     <div class="banner-text">
       <h1>Adoptable Dogs</h1>
-      <p>Welcome to our adoptable dogs page! Every dog listed here is ready for their furever home. Not sure you're ready to adopt? Email us at <a href="mailto:adopt@luckyleosrescue.org">adopt@luckyleosrescue.org</a> to ask about fostering. Start by browsing every dog, then filter by breed to narrow the list. Clear your filters anytime to see all dogs again.</p>
+      <p>Welcome to our adoptable dogs page! Every dog listed here is ready for their furever home. Not sure you're ready to adopt? Email us at <a href="mailto:adopt@luckyleosrescue.org">adopt@luckyleosrescue.org</a> to ask about fostering. Start by browsing every dog, then filter by breed, age, or size to narrow the list. Clear your filters anytime to see all dogs again.</p>
     </div>
     <img class="banner-leo" src="/static/images/leo_run.svg" alt="Cartoon dachshund running with a four-leaf clover">
   </section>
 
   <section class="section">
 
-    <!-- Filters toolbar. Choosing a breed reloads the page as /dogs?breed=... -->
+    <!-- Filters toolbar. Choosing a filter reloads the page, for example /dogs?breed=Beagle&size=Medium -->
     <form class="filter-bar" method="get" action="/dogs">
       <span class="filter-label">Filters</span>
 
@@ -30,19 +30,49 @@
         </select>
         <span class="pill-arrow">▼</span>
         {% if selected_breed != '' %}
-          <a class="pill-remove" href="/dogs" aria-label="Remove breed filter">✕</a>
+          <a class="pill-remove" href="{{ remove_breed_link }}" aria-label="Remove breed filter">✕</a>
         {% endif %}
       </div>
 
-      <!-- Clear all: a link when a filter is on, gray text when it is off -->
-      {% if selected_breed != '' %}
+      <!-- Age pill -->
+      <div class="pill {% if selected_age != '' %}active{% endif %}">
+        <label for="age">Age:</label>
+        <select id="age" name="age" onchange="this.form.submit()">
+          <option value="">All ages</option>
+          {% for age_group in age_groups %}
+            <option value="{{ age_group }}" {% if age_group == selected_age %}selected{% endif %}>{{ age_group }}</option>
+          {% endfor %}
+        </select>
+        <span class="pill-arrow">▼</span>
+        {% if selected_age != '' %}
+          <a class="pill-remove" href="{{ remove_age_link }}" aria-label="Remove age filter">✕</a>
+        {% endif %}
+      </div>
+
+      <!-- Size pill -->
+      <div class="pill {% if selected_size != '' %}active{% endif %}">
+        <label for="size">Size:</label>
+        <select id="size" name="size" onchange="this.form.submit()">
+          <option value="">All sizes</option>
+          {% for size in sizes %}
+            <option value="{{ size }}" {% if size == selected_size %}selected{% endif %}>{{ size }}</option>
+          {% endfor %}
+        </select>
+        <span class="pill-arrow">▼</span>
+        {% if selected_size != '' %}
+          <a class="pill-remove" href="{{ remove_size_link }}" aria-label="Remove size filter">✕</a>
+        {% endif %}
+      </div>
+
+      <!-- Clear all: a link when any filter is on, gray text when none are -->
+      {% if any_filter_on %}
         <a class="clear-all" href="/dogs">Clear all</a>
       {% else %}
         <span class="clear-all inactive">Clear all</span>
       {% endif %}
     </form>
 
-    <p class="filter-note">Filtering by breed hides dogs of other breeds, including mixed breeds that may also be a good fit.</p>
+    <p class="filter-note">Filters hide dogs that don't match every filter you choose, including mixed breeds that may also be a good fit.</p>
 
     {% if dogs|length > 0 %}
 
@@ -50,8 +80,8 @@
       <div class="dog-grid">
         {% for dog in dogs %}
           <!-- The whole card is a link to the dog's profile.
-               The chosen breed is passed along so "Back to all dogs" can keep the filter. -->
-          <a class="dog-card" href="/dogs/{{ dog.id }}{% if selected_breed != '' %}?breed={{ selected_breed|urlencode }}{% endif %}">
+               The chosen filters are passed along so "Back to all dogs" can keep the filter. -->
+          <a class="dog-card" href="/dogs/{{ dog.id }}{% if filter_query != '' %}?{{ filter_query }}{% endif %}">
             <img src="/static/images/dogs/{{ dog.photo }}" alt="{{ dog.name }}" style="object-position: {{ dog.photo_position }};">
             <div class="dog-body">
               <h3>{{ dog.name }}</h3>
@@ -65,11 +95,11 @@
 
     {% else %}
 
-      <!-- No matches: shown when the chosen breed has no dogs -->
+      <!-- No matches: shown when no dogs match the chosen filters -->
       <div class="no-matches">
         <div class="no-matches-icon">🍀</div>
-        <h3>No dogs match this breed right now</h3>
-        <p>Try another breed from the Breed filter, or select "Clear all" to browse all dogs.</p>
+        <h3>No dogs match these filters right now</h3>
+        <p>Try changing or removing a filter, or select "Clear all" to browse all dogs.</p>
       </div>
 
     {% endif %}

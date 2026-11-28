@@ -1,35 +1,79 @@
- # Import the Flask class from the flask package
 import requests
 from flask import Flask, render_template, request, abort, redirect
-from dogs import DOGS, BREEDS
-from filters import filter_by_breed
+from urllib.parse import urlencode
 
-# Create the web app
+from dogs import DOGS, BREEDS, AGE_GROUPS, SIZES
+from filters import filter_dogs
+
 app = Flask(__name__)
 
-# When someone visits the home page ("/"), run this function
+
+# Welcome page
 @app.route("/")
 def welcome():
-    # Build welcome.html and tell the header that "home" is the active page
     return render_template("welcome.html", active_page="home")
 
-# When someone visits /dogs, show the adoptable dogs page
+
+# Turn the chosen filters into the part of a URL after "?",
+# for example "breed=Beagle&size=Medium".
+# Filters that are not chosen (empty strings) are left out.
+def make_filter_query(breed, age_group, size):
+    query_parts = []
+    if breed != "":
+        query_parts.append(("breed", breed))
+    if age_group != "":
+        query_parts.append(("age", age_group))
+    if size != "":
+        query_parts.append(("size", size))
+    return urlencode(query_parts)
+
+
+# Build a link to the dogs page with the given filters.
+# With no filters, the link is just "/dogs".
+def make_dogs_link(breed, age_group, size):
+    query = make_filter_query(breed, age_group, size)
+    if query == "":
+        return "/dogs"
+    return "/dogs?" + query
+
+
+# Adoptable Dogs page, with optional filters in the URL
 @app.route("/dogs")
 def dogs():
-    # Read the chosen breed from the URL, for example /dogs?breed=Beagle
-    # If there is no breed in the URL, use an empty string (All breeds)
+    # Read the chosen filters from the URL, for example /dogs?breed=Beagle&size=Medium
+    # A filter that is not in the URL is an empty string
     selected_breed = request.args.get("breed", "")
+    selected_age = request.args.get("age", "")
+    selected_size = request.args.get("size", "")
 
-    # Keep only the dogs that match the chosen breed
-    shown_dogs = filter_by_breed(DOGS, selected_breed)
+    # Keep only the dogs that match every chosen filter
+    shown_dogs = filter_dogs(DOGS, selected_breed, selected_age, selected_size)
+
+    # Links for each pill's X: the same filters, minus that one
+    remove_breed_link = make_dogs_link("", selected_age, selected_size)
+    remove_age_link = make_dogs_link(selected_breed, "", selected_size)
+    remove_size_link = make_dogs_link(selected_breed, selected_age, "")
+
+    # Is at least one filter on? Used for "Clear all"
+    any_filter_on = selected_breed != "" or selected_age != "" or selected_size != ""
 
     return render_template(
         "dogs.html",
         active_page="dogs",
         dogs=shown_dogs,
         breeds=BREEDS,
+        age_groups=AGE_GROUPS,
+        sizes=SIZES,
         selected_breed=selected_breed,
+        selected_age=selected_age,
+        selected_size=selected_size,
+        filter_query=make_filter_query(selected_breed, selected_age, selected_size),
+        remove_breed_link=remove_breed_link,
+        remove_age_link=remove_age_link,
+        remove_size_link=remove_size_link,
+        any_filter_on=any_filter_on,
     )
+
 
 # Find one dog in the list by its id. Returns None if no dog has that id.
 def find_dog(dog_id):
@@ -48,15 +92,19 @@ def dog_profile(dog_id):
     if dog is None:
         abort(404)
 
-    # Keep the breed filter so "Back to all dogs" returns to the same list
+    # Keep the filters so "Back to all dogs" returns to the same list
     selected_breed = request.args.get("breed", "")
+    selected_age = request.args.get("age", "")
+    selected_size = request.args.get("size", "")
+    back_link = make_dogs_link(selected_breed, selected_age, selected_size)
 
     return render_template(
         "dog_profile.html",
         active_page="dogs",
         dog=dog,
-        selected_breed=selected_breed,
+        back_link=back_link,
     )
+
 
 # Where the microservices are running
 VALIDATION_URL = "http://127.0.0.1:5102/validate"
@@ -153,6 +201,6 @@ def request_confirmation(record_id):
         record=lookup_result["record"],
     )
 
-# Start the server only when this file is run directly
+
 if __name__ == "__main__":
     app.run(debug=True, port=5001)

@@ -1,6 +1,7 @@
 # The list of adoptable dogs.
 # Each dog is a dictionary with the same keys.
 # "id" is used in the dog's profile URL, for example /dogs/bella.
+# "age_group" is Puppy (under 1 year), Adult (1 to 7 years), or Senior (8 years and older).
 # "photo" is the file name inside static/images/dogs.
 # "photo_position" sets which part of the photo shows when it is cropped
 # (first number = left/right, second number = up/down).
@@ -11,6 +12,7 @@ DOGS = [
         "name": "Bella",
         "breed": "Labrador retriever",
         "age": "3 years",
+        "age_group": "Adult",
         "size": "Large",
         "sex": "Female",
         "photo": "bella.jpg",
@@ -24,6 +26,7 @@ DOGS = [
         "name": "Max",
         "breed": "Labrador retriever",
         "age": "10 years",
+        "age_group": "Senior",
         "size": "Large",
         "sex": "Male",
         "photo": "max.jpg",
@@ -37,6 +40,7 @@ DOGS = [
         "name": "Hazel",
         "breed": "Labrador retriever mix",
         "age": "2 years",
+        "age_group": "Adult",
         "size": "Large",
         "sex": "Female",
         "photo": "hazel.jpg",
@@ -50,6 +54,7 @@ DOGS = [
         "name": "Milo",
         "breed": "Golden retriever",
         "age": "4 months",
+        "age_group": "Puppy",
         "size": "Medium",
         "sex": "Male",
         "photo": "milo.jpg",
@@ -63,6 +68,7 @@ DOGS = [
         "name": "Rosie",
         "breed": "Beagle",
         "age": "2 years",
+        "age_group": "Adult",
         "size": "Medium",
         "sex": "Female",
         "photo": "rosie.jpg",
@@ -76,6 +82,7 @@ DOGS = [
         "name": "Penny",
         "breed": "Pit bull terrier mix",
         "age": "5 years",
+        "age_group": "Adult",
         "size": "Medium",
         "sex": "Female",
         "photo": "penny.jpg",
@@ -89,6 +96,7 @@ DOGS = [
         "name": "Duke",
         "breed": "German shepherd",
         "age": "6 years",
+        "age_group": "Adult",
         "size": "Large",
         "sex": "Male",
         "photo": "duke.jpg",
@@ -102,6 +110,7 @@ DOGS = [
         "name": "Bear",
         "breed": "Siberian husky",
         "age": "3 years",
+        "age_group": "Adult",
         "size": "Large",
         "sex": "Male",
         "photo": "bear.jpg",
@@ -115,6 +124,7 @@ DOGS = [
         "name": "Gus",
         "breed": "Boxer",
         "age": "12 years",
+        "age_group": "Senior",
         "size": "Large",
         "sex": "Male",
         "photo": "gus.jpg",
@@ -128,6 +138,7 @@ DOGS = [
         "name": "Daisy",
         "breed": "Dachshund",
         "age": "1 year",
+        "age_group": "Adult",
         "size": "Small",
         "sex": "Female",
         "photo": "daisy.jpg",
@@ -141,6 +152,7 @@ DOGS = [
         "name": "Chico",
         "breed": "Chihuahua",
         "age": "4 years",
+        "age_group": "Adult",
         "size": "Small",
         "sex": "Male",
         "photo": "chico.jpg",
@@ -154,6 +166,7 @@ DOGS = [
         "name": "Lola",
         "breed": "Shih Tzu",
         "age": "7 years",
+        "age_group": "Adult",
         "size": "Small",
         "sex": "Female",
         "photo": "lola.jpg",
@@ -181,3 +194,9 @@ BREEDS = [
     "Shih Tzu",
     "Siberian husky",
 ]
+
+# The age groups shown in the Age filter, youngest first
+AGE_GROUPS = ["Puppy", "Adult", "Senior"]
+
+# The sizes shown in the Size filter, smallest first
+SIZES = ["Small", "Medium", "Large"]
