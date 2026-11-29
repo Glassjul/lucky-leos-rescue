@@ -118,8 +118,47 @@ def dog_profile(dog_id):
 VALIDATION_URL = "http://127.0.0.1:5102/validate"
 RECORDS_URL = "http://127.0.0.1:5101/records"
 
+DUPLICATE_URL = "http://127.0.0.1:5005/check-duplicates"
+
+# A request is a duplicate if the same email already sent the same type of request for the same dog
+DUPLICATE_FIELDS = ["email", "dog_id", "request_type"]
+
 # Fields the adopter or foster must fill in on the request form
 REQUIRED_FORM_FIELDS = ["name", "email", "phone"]
+
+
+# Ask the Duplicate Detection microservice whether this request was already sent.
+# Returns the ID of the earlier request, or None if there isn't one.
+def find_duplicate_request(new_record):
+    # Get every saved request from the Record Storage microservice
+    print()
+    print("[Record Storage] REQUEST  GET", RECORDS_URL)
+    list_response = requests.get(RECORDS_URL, timeout=5)
+    existing_records = list_response.json()["records"]
+    print("[Record Storage] RESPONSE", list_response.status_code)
+    print("    records:", len(existing_records))
+
+    duplicate_request = {
+        "new_record": new_record,
+        "existing_records": existing_records,
+        "compare_fields": DUPLICATE_FIELDS,
+    }
+    print()
+    print("[Duplicate Detection] REQUEST  POST", DUPLICATE_URL)
+    print("    new_record:", new_record)
+    print("    existing_records:", len(existing_records), "records")
+    print("    compare_fields:", DUPLICATE_FIELDS)
+
+    response = requests.post(DUPLICATE_URL, json=duplicate_request, timeout=5)
+    result = response.json()
+    exact_duplicates = result["data"]["exact_duplicates"]
+    print("[Duplicate Detection] RESPONSE", response.status_code)
+    print("    duplicate_found:", result["data"]["duplicate_found"])
+    print("    exact_duplicates:", len(exact_duplicates))
+
+    if len(exact_duplicates) > 0:
+        return exact_duplicates[0]["record"]["id"]
+    return None
 
 
 # The request form for a dog, for example /dogs/bella/request?type=adopt
@@ -204,7 +243,7 @@ def request_form(dog_id):
             errors=errors,
         )
 
-    # Step 2: send the request to the Record Storage microservice to save it
+    # The request as it will be saved
     new_record = {
         "name": form["name"],
         "email": form["email"],
@@ -214,6 +253,38 @@ def request_form(dog_id):
         "dog_id": dog["id"],
         "request_type": request_type,
     }
+
+    # Step 2: check with the Duplicate Detection microservice
+    try:
+        duplicate_id = find_duplicate_request(new_record)
+    except (requests.exceptions.RequestException, KeyError):
+        print("[Duplicate Detection] NO RESPONSE (service unavailable)")
+        return render_template(
+            "request_form.html",
+            active_page="dogs",
+            dog=dog,
+            request_type=request_type,
+            form=form,
+            errors=service_down_errors,
+        )
+
+    # If this request was already sent, show a message and do not save it again
+    if duplicate_id is not None:
+        message = (
+            "You already submitted a request to " + request_type + " " + dog["name"]
+            + ". Your request number is " + duplicate_id
+            + ". The rescue will contact you about it."
+        )
+        return render_template(
+            "request_form.html",
+            active_page="dogs",
+            dog=dog,
+            request_type=request_type,
+            form=form,
+            errors={"duplicate": message},
+        )
+
+    # Step 3: send the request to the Record Storage microservice to save it
     # Show the request in the terminal
     print()
     print("[Record Storage] REQUEST  POST", RECORDS_URL)
@@ -240,7 +311,7 @@ def request_form(dog_id):
             errors=service_down_errors,
         )
 
-    # Step 3: go to the confirmation page for the saved record
+    # Step 4: go to the confirmation page for the saved record
     return redirect("/requests/" + record_id)
 
 

@@ -773,3 +773,12 @@ a.dog-card:hover {
   font-size: 15px;
   color: #6B4E00;
 }
+
+/* =========================================
+   Duplicate request message (friendly, not an error)
+   ========================================= */
+.form-errors.form-notice {
+  background: var(--green-light);
+  border-color: #9DBDA6;
+  color: var(--green-dark);
+}

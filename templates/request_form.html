@@ -23,9 +23,11 @@
 <p class="request-intro">Fill in your contact information and the rescue will contact you by phone or email about next steps. Fields marked with * are required.</p>
         <!-- If the form has errors, list them at the top -->
         {% if errors %}
-          <div class="form-errors" role="alert">
+              <div class="form-errors {% if 'duplicate' in errors %}form-notice{% endif %}" role="alert">
             {% if 'service' in errors %}
               <p><strong>Your request was not sent.</strong></p>
+            {% elif 'duplicate' in errors %}
+              <p><strong>You already sent this request.</strong></p>
             {% else %}
               <p><strong>Please fix the following:</strong></p>
             {% endif %}
